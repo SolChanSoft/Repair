@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>수리의뢰서 목록</title>
+    <style>
+        :root {
+            --bg: #f5f7fb;
+            --card: #ffffff;
+            --line: #e5e7eb;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #059669;
+            --success-dark: #047857;
+            --active: #eff6ff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px 20px;
+        }
+
+        .header {
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .subtext {
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .company-box {
+            margin-bottom: 16px;
+            padding: 12px 14px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #f9fafb;
+            font-size: 14px;
+            color: #374151;
+        }
+
+        .company-box strong {
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .company-box a {
+            margin-left: 10px;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .company-box a:hover {
+            text-decoration: underline;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1.35fr 0.95fr;
+            gap: 18px;
+            align-items: start;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 6px 18px rgba(17, 24, 39, 0.05);
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            border-bottom: 1px solid var(--line);
+            background: #fafafa;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            text-decoration: none;
+            border: 1px solid transparent;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.15s ease;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: #eef2ff;
+            color: #3730a3;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e7ff;
+        }
+
+        .btn-success {
+            background: #ecfdf5;
+            color: #065f46;
+        }
+
+        .btn-success:hover {
+            background: #d1fae5;
+        }
+
+        .btn-sm {
+            padding: 8px 12px;
+            font-size: 13px;
+            border-radius: 8px;
+        }
+
+        .toolbar-right {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-left: auto;
+        }
+
+        .search-input {
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            min-width: 280px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: #93c5fd;
+            box-shadow: 0 0 0 3px rgba(147, 197, 253, 0.2);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f9fafb;
+            color: #374151;
+            font-weight: 700;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        tbody tr.active {
+            background: var(--active);
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .panel-body {
+            padding: 16px;
+        }
+
+        .panel-title {
+            margin: 0 0 8px;
+            font-size: 18px;
+        }
+
+        .meta {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 16px;
+            padding: 12px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #fafafa;
+        }
+
+        .meta-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 14px;
+        }
+
+        .meta-row span:first-child {
+            color: var(--muted);
+        }
+
+        .empty {
+            padding: 32px 16px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .products {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .products th, .products td {
+            padding: 10px 8px;
+            border-bottom: 1px solid var(--line);
+            font-size: 13px;
+        }
+
+        .products th {
+            background: #f9fafb;
+        }
+
+        .panel-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .clickable {
+            cursor: pointer;
+        }
+
+        .clickable a {
+            color: inherit;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .clickable a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 1100px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                margin-bottom: 16px;
+            }
+
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+                justify-content: flex-start;
+            }
+
+            .toolbar-right {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .search-input {
+                min-width: 0;
+                width: 100%;
+            }
+
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            table,
+            thead,
+            tbody,
+            th,
+            td,
+            tr {
+                display: block;
+            }
+
+            thead {
+                display: none;
+            }
+
+            tbody tr {
+                border-bottom: 1px solid var(--line);
+                padding: 12px 16px;
+            }
+
+            td {
+                border: none;
+                padding: 6px 0;
+            }
+
+            td::before {
+                content: attr(data-label);
+                display: block;
+                font-size: 12px;
+                color: var(--muted);
+                margin-bottom: 4px;
+            }
+
+            .actions {
+                margin-top: 6px;
+            }
+
+            .meta-row {
+                flex-direction: column;
+                gap: 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>수리의뢰서 목록</h1>
+        <div class="subtext">목록을 선택하면 오른쪽에서 상세 정보를 바로 확인할 수 있습니다.</div>
+    </div>
+
+    <div class="company-box" th:if="${companyInfo != null}">
+        <strong>회사정보</strong>
+        <span th:text="|${companyInfo.companyName()} / ${companyInfo.requesterName()} / ${companyInfo.phoneNumber()}|"></span>
+        <a href="/repair/company">회사정보 수정</a>
+    </div>
+    <div class="company-box" th:if="${companyInfo == null}">
+        <strong>회사정보</strong>
+        <span>등록된 회사정보가 없습니다.</span>
+        <a href="/repair/company">회사정보 등록</a>
+    </div>
+
+    <div class="layout">
+        <div class="card">
+            <div class="toolbar">
+                <div class="toolbar-left">
+                    <div class="toolbar-title">목록</div>
+                    <div class="subtext">사이트명 / 보드명 / 시리얼번호 검색</div>
+                </div>
+
+                <form th:action="@{/repair}" method="get" class="toolbar-right">
+                    <input type="text" name="keyword" th:value="${keyword}" class="search-input" placeholder="검색어를 입력하세요" />
+                    <button class="btn btn-primary" type="submit">검색</button>
+                    <a class="btn btn-secondary" href="/repair">초기화</a>
+                    <a class="btn btn-success" href="/repair/new">수리의뢰서 입력</a>
+                </form>
+            </div>
+
+            <table>
+                <thead>
+                <tr>
+                    <th style="width: 80px;">ID</th>
+                    <th>사이트명</th>
+                    <th>등록날짜</th>
+                    <th>하자/유지보수</th>
+                    <th>유/무상</th>
+                    <th style="width: 100px;">제품수</th>
+                    <th style="width: 180px;">작업</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="request : ${requests}"
+                    class="clickable"
+                    th:classappend="${selectedRequest != null and selectedRequest.id() == request.id()} ? 'active' : ''">
+                    <td data-label="ID" th:text="${request.id()}"></td>
+                    <td data-label="사이트명">
+                        <a th:href="@{/repair(selectedId=${request.id()})}" th:text="${request.siteName()}"></a>
+                    </td>
+                    <td data-label="등록날짜"
+                        th:text="${request.createdAt() != null ? #temporals.format(request.createdAt(), 'yyyy-MM-dd HH:mm') : '-'}"></td>
+                    <td data-label="하자/유지보수" th:text="${request.maintenanceType()}"></td>
+                    <td data-label="유/무상" th:text="${request.paymentType()}"></td>
+                    <td data-label="제품수" th:text="${request.productCount()}"></td>
+                    <td data-label="작업">
+                        <div class="actions">
+                            <a class="btn btn-sm btn-secondary" th:href="@{|/repair/${request.id()}|}">
+                                <span>✎</span>
+                                <span>수정</span>
+                            </a>
+                            <a class="btn btn-sm btn-success" th:href="@{|/repair/${request.id()}/excel|}">
+                                <span>⬇</span>
+                                <span>엑셀</span>
+                            </a>
+                            <a class="btn btn-sm" style="background:#eef2ff; color:#3730a3;"
+                               th:href="@{|/repair/${request.id()}/pdf|}">
+                                <span>⬇</span>
+                                <span>PDF</span>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(requests)}">
+                    <td colspan="7">
+                        <div class="empty">등록된 수리의뢰서가 없습니다.</div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <div class="toolbar">
+                <div class="toolbar-left">
+                    <div class="toolbar-title">상세정보</div>
+                    <div class="subtext">선택한 수리의뢰서의 상세 내역</div>
+                </div>
+                <span th:if="${selectedRequest != null}" class="subtext" th:text="|선택 ID: ${selectedRequest.id()}|"></span>
+            </div>
+
+            <div class="panel-body" th:if="${selectedRequest != null}">
+                <h2 class="panel-title" th:text="${selectedRequest.siteName()}"></h2>
+
+                <div class="meta">
+                    <div class="meta-row">
+                        <span>의뢰일자</span>
+                        <strong th:text="${selectedRequest.requestDate() != null ? #temporals.format(selectedRequest.requestDate(), 'yyyy-MM-dd') : '-'}"></strong>
+                    </div>
+                    <div class="meta-row">
+                        <span>하자/유지보수</span>
+                        <strong th:text="${selectedRequest.maintenanceType()}"></strong>
+                    </div>
+                    <div class="meta-row">
+                        <span>유/무상</span>
+                        <strong th:text="${selectedRequest.paymentType()}"></strong>
+                    </div>
+                    <div class="meta-row">
+                        <span>제품 수</span>
+                        <strong th:text="${selectedRequest.products() != null ? selectedRequest.products().size() : 0}"></strong>
+                    </div>
+                </div>
+
+                <div class="panel-actions">
+                    <a class="btn btn-secondary" th:href="@{|/repair/${selectedRequest.id()}|}">
+                        <span>✎</span>
+                        <span>수정</span>
+                    </a>
+                    <a class="btn btn-success" th:href="@{|/repair/${selectedRequest.id()}/excel|}">
+                        <span>⬇</span>
+                        <span>엑셀</span>
+                    </a>
+                    <a class="btn" style="background:#eef2ff; color:#3730a3;"
+                       th:href="@{|/repair/${selectedRequest.id()}/pdf|}">
+                        <span>⬇</span>
+                        <span>PDF</span>
+                    </a>
+                </div>
+
+                <table class="products">
+                    <thead>
+                    <tr>
+                        <th style="width: 60px;">No</th>
+                        <th>보드명</th>
+                        <th>시리얼번호</th>
+                        <th>불량내용</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="product, stat : ${selectedRequest.products()}">
+                        <td data-label="No" th:text="${stat.index + 1}"></td>
+                        <td data-label="보드명" th:text="${product.boardName()}"></td>
+                        <td data-label="시리얼번호" th:text="${product.serialNo()}"></td>
+                        <td data-label="불량내용" th:text="${product.defectContent()}"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(selectedRequest.products())}">
+                        <td colspan="4">
+                            <div class="empty">제품정보가 없습니다.</div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="panel-body" th:if="${selectedRequest == null}">
+                <div class="empty">왼쪽 목록에서 수리의뢰서를 선택하면 상세정보가 표시됩니다.</div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

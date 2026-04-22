@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: Repair
+  datasource:
+    url: jdbc:mariadb://172.30.1.128:3306/repairdb
+    driver-class-name: org.mariadb.jdbc.Driver
+    username: repairuser
+    password: no1gagyo!!
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: true

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>수리의뢰서 입력</title>
+    <style>
+        :root {
+            --bg: #f5f7fb;
+            --card: #ffffff;
+            --line: #e5e7eb;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --danger: #dc2626;
+            --danger-dark: #b91c1c;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 32px 20px;
+        }
+
+        .page-header {
+            margin-bottom: 18px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .subtext {
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            box-shadow: 0 6px 18px rgba(17, 24, 39, 0.05);
+            overflow: hidden;
+        }
+
+        .section {
+            padding: 20px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .section:last-child {
+            border-bottom: none;
+        }
+
+        .section h2 {
+            margin: 0 0 14px;
+            font-size: 18px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border-bottom: 1px solid var(--line);
+            padding: 12px;
+            vertical-align: top;
+            text-align: left;
+        }
+
+        th {
+            width: 220px;
+            background: #fafafa;
+            color: #374151;
+            font-weight: 700;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 14px;
+            background: #fff;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.15);
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 20px;
+            border-top: 1px solid var(--line);
+            background: #fafafa;
+        }
+
+        .btn, a.btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.15s ease;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-danger {
+            background: #fee2e2;
+            color: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: #fecaca;
+        }
+
+        .btn-light {
+            background: #fff;
+            color: #374151;
+            border-color: #d1d5db;
+        }
+
+        .btn-light:hover {
+            background: #f9fafb;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        .product-table th {
+            background: #fafafa;
+        }
+
+        .product-table td input {
+            min-width: 160px;
+        }
+
+        .row-index {
+            width: 70px;
+            text-align: center;
+            font-weight: 700;
+            color: #4b5563;
+        }
+
+        .top-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            align-items: center;
+            margin-top: 16px;
+        }
+
+        @media (max-width: 768px) {
+            th {
+                width: 140px;
+            }
+
+            .top-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="page-header">
+        <h1>수리의뢰서 입력</h1>
+        <div class="subtext">의뢰일자와 제품 정보를 입력한 뒤 저장하세요.</div>
+    </div>
+
+    <div class="company-box" th:if="${companyInfo != null}">
+        <strong>회사정보:</strong>
+        <span th:text="|${companyInfo.companyName()} / ${companyInfo.requesterName()} / ${companyInfo.phoneNumber()}|"></span>
+        <span style="margin-left:12px;">
+            <a href="/repair/company">회사정보 수정</a>
+        </span>
+    </div>
+
+    <form th:action="${form.id == null} ? @{/repair} : @{|/repair/${form.id}|}" th:object="${form}" method="post">
+        <div class="card">
+            <div class="section">
+                <h2>의뢰 정보</h2>
+                <table>
+                    <tr>
+                        <th><label for="requestDate">의뢰일자</label></th>
+                        <td>
+                            <input id="requestDate" type="date" th:field="*{requestDate}" />
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="section">
+                <h2>업체 정보</h2>
+                <table>
+                    <tr>
+                        <th><label for="siteName">사이트명</label></th>
+                        <td>
+                            <input id="siteName" type="text" th:field="*{siteName}" placeholder="사이트명을 입력하세요" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <th><label for="maintenanceType">하자/유지보수 여부</label></th>
+                        <td>
+                            <select id="maintenanceType" th:field="*{maintenanceType}">
+                                <option value="">선택</option>
+                                <option value="하자">하자</option>
+                                <option value="유지보수">유지보수</option>
+                                <option value="기타">기타</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th><label for="paymentType">유상/무상 여부</label></th>
+                        <td>
+                            <select id="paymentType" th:field="*{paymentType}">
+                                <option value="">선택</option>
+                                <option value="유상">유상</option>
+                                <option value="무상">무상</option>
+                            </select>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="section">
+                <h2>제품정보</h2>
+                <div class="table-wrap">
+                    <table id="productTable" class="product-table">
+                        <thead>
+                        <tr>
+                            <th class="row-index">No</th>
+                            <th>수리의뢰보드명</th>
+                            <th>시리얼번호</th>
+                            <th>불량내용</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="product, stat : *{products}">
+                            <td class="row-index" th:text="${stat.index + 1}"></td>
+                            <td>
+                                <input type="text"
+                                       th:field="*{products[__${stat.index}__].boardName}"
+                                       placeholder="보드명"
+                                       oninput="this.value = this.value.toUpperCase()" />
+                            </td>
+                            <td>
+                                <input type="text"
+                                       th:field="*{products[__${stat.index}__].serialNo}"
+                                       placeholder="시리얼번호" />
+                            </td>
+                            <td>
+                                <input type="text"
+                                       th:field="*{products[__${stat.index}__].defectContent}"
+                                       placeholder="불량내용" />
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="top-actions">
+                    <div class="subtext">행을 추가하거나 삭제하여 제품 정보를 관리하세요.</div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button class="btn btn-light" type="button" onclick="addRow()">행 추가</button>
+                        <button class="btn btn-danger" type="button" onclick="removeRow()">행 삭제</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-primary" type="submit">저장</button>
+                <a class="btn btn-light" href="/repair">목록</a>
+                <a class="btn btn-light" href="/repair/company">회사정보</a>
+                <a class="btn btn-light" th:if="${form.id != null}" th:href="@{|/repair/${form.id}/excel|}">엑셀 출력</a>
+                <a class="btn btn-light" th:if="${form.id != null}" th:href="@{|/repair/${form.id}/pdf|}">PDF 출력</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    function addRow() {
+        const tbody = document.querySelector('#productTable tbody');
+        const rows = tbody.querySelectorAll('tr');
+        const index = rows.length;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td class="row-index">${index + 1}</td>
+            <td><input type="text" name="products[${index}].boardName" placeholder="보드명" oninput="this.value = this.value.toUpperCase()" /></td>
+            <td><input type="text" name="products[${index}].serialNo" placeholder="시리얼번호" /></td>
+            <td><input type="text" name="products[${index}].defectContent" placeholder="불량내용" /></td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    function removeRow() {
+        const tbody = document.querySelector('#productTable tbody');
+        const rows = tbody.querySelectorAll('tr');
+        if (rows.length > 1) {
+            tbody.removeChild(rows[rows.length - 1]);
+        }
+    }
+
+    function normalizeBoardName(input) {
+        const value = input.value || '';
+        if (value.length === 0) {
+            return;
+        }
+
+        const firstChar = value.charAt(0);
+        const rest = value.slice(1);
+
+        if (/[a-zA-Z]/.test(firstChar)) {
+            input.value = firstChar.toUpperCase() + rest;
+        }
+    }
+</script>
+</body>
+</html>

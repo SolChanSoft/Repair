@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>회사정보 관리</title>
+    <style>
+        :root {
+            --bg: #f5f7fb;
+            --card: #ffffff;
+            --line: #e5e7eb;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 32px 20px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            box-shadow: 0 6px 18px rgba(17, 24, 39, 0.05);
+            overflow: hidden;
+        }
+
+        .section {
+            padding: 20px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .subtext {
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border-bottom: 1px solid var(--line);
+            padding: 12px;
+            vertical-align: top;
+            text-align: left;
+        }
+
+        th {
+            width: 220px;
+            background: #fafafa;
+            font-weight: 700;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 14px;
+            background: #fff;
+            outline: none;
+        }
+
+        input:focus, textarea:focus {
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.15);
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 20px;
+            border-top: 1px solid var(--line);
+            background: #fafafa;
+        }
+
+        .btn, a.btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-light {
+            background: #fff;
+            color: #374151;
+            border-color: #d1d5db;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div style="margin-bottom:18px;">
+        <h1>회사정보 관리</h1>
+        <div class="subtext">회사명, 의뢰자명, 전화번호, 수리 후 택배 발송 주소를 1건만 저장하고 수정할 수 있습니다.</div>
+    </div>
+
+    <form th:action="@{/repair/company}" th:object="${form}" method="post">
+        <div class="card">
+            <div class="section">
+                <table>
+                    <tr>
+                        <th><label for="companyName">수리의뢰 회사명</label></th>
+                        <td><input id="companyName" type="text" th:field="*{companyName}" placeholder="회사명을 입력하세요" /></td>
+                    </tr>
+                    <tr>
+                        <th><label for="requesterName">의뢰자명</label></th>
+                        <td><input id="requesterName" type="text" th:field="*{requesterName}" placeholder="의뢰자명을 입력하세요" /></td>
+                    </tr>
+                    <tr>
+                        <th><label for="phoneNumber">전화번호</label></th>
+                        <td><input id="phoneNumber" type="text" th:field="*{phoneNumber}" placeholder="전화번호를 입력하세요" /></td>
+                    </tr>
+                    <tr>
+                        <th><label for="shippingAddress">수리 후 택배 발송 주소</label></th>
+                        <td>
+                            <textarea id="shippingAddress" th:field="*{shippingAddress}" placeholder="택배 발송 주소를 입력하세요"></textarea>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-primary" type="submit">저장</button>
+                <a class="btn btn-light" href="/repair">수리의뢰서 목록</a>
+                <a class="btn btn-light" href="/repair/new">수리의뢰서 입력</a>
+            </div>
+        </div>
+    </form>
+</div>
+</body>
+</html>
