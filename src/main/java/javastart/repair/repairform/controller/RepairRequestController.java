@@ -12,6 +12,7 @@ import javastart.repair.repairform.service.RepairPdfService;
 import javastart.repair.repairform.service.RepairRequestService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 @Controller
@@ -36,9 +37,11 @@ public class RepairRequestController {
     @GetMapping
     public String list(@RequestParam(required = false) Long selectedId,
                        @RequestParam(required = false) String keyword,
+                       @RequestParam(required = false) String status,
                        Model model) {
-        model.addAttribute("requests", repairRequestService.findAllList(keyword));
+        model.addAttribute("requests", repairRequestService.findAllList(keyword, status));
         model.addAttribute("keyword", keyword);
+        model.addAttribute("status", status);
 
         if (selectedId != null) {
             RepairRequestDetailDto selectedRequest = repairRequestService.findDetailById(selectedId);
@@ -61,8 +64,32 @@ public class RepairRequestController {
     }
 
     @PostMapping
-    public String save(@Valid @ModelAttribute("form") RepairRequestForm form) {
-        repairRequestService.save(form);
+    public String save(@Valid @ModelAttribute("form") RepairRequestForm form,
+                       BindingResult bindingResult,
+                       Model model) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("companyInfo", repairCompanyInfoService.findCurrent());
+
+            if (form.getProducts().isEmpty()) {
+                form.getProducts().add(new RepairProductRow());
+            }
+
+            return "repair-form";
+        }
+
+        try {
+            repairRequestService.save(form);
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("companyInfo", repairCompanyInfoService.findCurrent());
+            model.addAttribute("errorMessage", e.getMessage());
+
+            if (form.getProducts().isEmpty()) {
+                form.getProducts().add(new RepairProductRow());
+            }
+
+            return "repair-form";
+        }
+
         return "redirect:/repair/new";
     }
 
@@ -75,10 +102,42 @@ public class RepairRequestController {
     }
 
     @PostMapping("/{id}")
-    public String update(@PathVariable Long id, @Valid @ModelAttribute("form") RepairRequestForm form) {
+    public String update(@PathVariable Long id,
+                         @Valid @ModelAttribute("form") RepairRequestForm form,
+                         BindingResult bindingResult,
+                         Model model) {
         form.setId(id);
-        repairRequestService.update(form);
+
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("companyInfo", repairCompanyInfoService.findCurrent());
+
+            if (form.getProducts().isEmpty()) {
+                form.getProducts().add(new RepairProductRow());
+            }
+
+            return "repair-form";
+        }
+
+        try {
+            repairRequestService.update(form);
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("companyInfo", repairCompanyInfoService.findCurrent());
+            model.addAttribute("errorMessage", e.getMessage());
+
+            if (form.getProducts().isEmpty()) {
+                form.getProducts().add(new RepairProductRow());
+            }
+
+            return "repair-form";
+        }
+
         return "redirect:/repair/" + id;
+    }
+
+    @PostMapping("/{id}/delete")
+    public String delete(@PathVariable Long id) {
+        repairRequestService.delete(id);
+        return "redirect:/repair";
     }
 
     @GetMapping("/{id}/excel")

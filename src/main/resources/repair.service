@@ -1,0 +1,20 @@
+[Unit]
+Description=Repair Server
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/repair
+ExecStart=/usr/bin/java -jar /home/ubuntu/repair/Repair-0.0.1-SNAPSHOT.jar
+Restart=always
+
+Environment="SPRING_PROFILES_ACTIVE=prod"
+Environment="DB_URL=jdbc:mariadb://localhost:3306/repair?serverTimezone=Asia/Seoul&characterEncoding=UTF-8"
+Environment="DB_USERNAME=repair_user"
+Environment="DB_PASSWORD=repair_password"
+Environment="INITIAL_ADMIN_EMAIL=admin@example.com"
+Environment="INITIAL_ADMIN_PASSWORD=운영용_강한_비밀번호"
+Environment="INITIAL_ADMIN_NAME=관리자"
+
+[Install]
+WantedBy=multi-user.target

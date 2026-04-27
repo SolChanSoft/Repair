@@ -8,4 +8,8 @@ public class RepairProductRow {
     private String boardName;
     private String serialNo;
     private String defectContent;
+
+    public void setSerialNo(String serialNo) {
+        this.serialNo = serialNo == null ? null : serialNo.toUpperCase();
+    }
 }

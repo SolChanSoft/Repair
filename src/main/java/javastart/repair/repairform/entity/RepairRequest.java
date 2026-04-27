@@ -26,6 +26,13 @@ public class RepairRequest {
 
     private String paymentType;
 
+    private String status = "접수";
+
+    private LocalDate completedDate;
+
+    @Column(columnDefinition = "TEXT")
+    private String repairContent;
+
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;

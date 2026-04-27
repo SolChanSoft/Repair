@@ -99,6 +99,30 @@
             outline: none;
         }
 
+        textarea {
+            width: 100%;
+            min-height: 110px;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 14px;
+            background: #fff;
+            outline: none;
+            resize: vertical;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.15);
+        }
+
+        .field-error {
+            margin-top: 6px;
+            color: #dc2626;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
         input:focus, select:focus {
             border-color: #60a5fa;
             box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.15);
@@ -199,6 +223,13 @@
     <div class="page-header">
         <h1>수리의뢰서 입력</h1>
         <div class="subtext">의뢰일자와 제품 정보를 입력한 뒤 저장하세요.</div>
+
+        <div class="subtext" th:if="${session.employeeEmail != null}" style="margin-top: 8px;">
+            <strong th:text="${session.employeeEmail}"></strong>
+            <span>님 로그인 중</span>
+            <span th:if="${session.loginProvider != null}"
+                  th:text="|(${session.loginProvider})|"></span>
+        </div>
     </div>
 
     <div class="company-box" th:if="${companyInfo != null}">
@@ -209,7 +240,7 @@
         </span>
     </div>
 
-    <form th:action="${form.id == null} ? @{/repair} : @{|/repair/${form.id}|}" th:object="${form}" method="post">
+    <form th:action="@{${form.id == null ? '/repair' : '/repair/' + form.id}}" th:object="${form}" method="post">
         <div class="card">
             <div class="section">
                 <h2>의뢰 정보</h2>
@@ -217,7 +248,10 @@
                     <tr>
                         <th><label for="requestDate">의뢰일자</label></th>
                         <td>
-                            <input id="requestDate" type="date" th:field="*{requestDate}" />
+                            <input id="requestDate"
+                                   type="date"
+                                   name="requestDate"
+                                   th:value="${form.requestDate != null ? #temporals.format(form.requestDate, 'yyyy-MM-dd') : ''}" />
                         </td>
                     </tr>
                 </table>
@@ -253,11 +287,47 @@
                             </select>
                         </td>
                     </tr>
+                    <tr>
+                        <th><label for="status">진행상태</label></th>
+                        <td>
+                            <select id="status" th:field="*{status}" onchange="toggleRepairCompleteFields()">
+                                <option value="접수">접수</option>
+                                <option value="수리중">수리중</option>
+                                <option value="수리완료">수리완료</option>
+                                <option value="출고완료">출고완료</option>
+                                <option value="보류">보류</option>
+                                <option value="대여">대여</option>
+                                <option value="대여반납">대여반납</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr id="completedDateRow">
+                        <th><label for="completedDate">수리완료날짜</label></th>
+                        <td>
+                            <input id="completedDate"
+                                   type="date"
+                                   name="completedDate"
+                                   th:value="${form.completedDate != null ? #temporals.format(form.completedDate, 'yyyy-MM-dd') : ''}" />
+                        </td>
+                    </tr>
+                    <tr id="repairContentRow">
+                        <th><label for="repairContent">수리내용</label></th>
+                        <td>
+                            <textarea id="repairContent"
+                                      th:field="*{repairContent}"
+                                      placeholder="수리내용을 입력하세요"></textarea>
+                        </td>
+                    </tr>
                 </table>
             </div>
 
             <div class="section">
                 <h2>제품정보</h2>
+                <div class="field-error"
+                     th:if="${errorMessage != null}"
+                     th:text="${errorMessage}"
+                     style="margin-bottom: 12px;">
+                </div>
                 <div class="table-wrap">
                     <table id="productTable" class="product-table">
                         <thead>
@@ -272,6 +342,8 @@
                         <tr th:each="product, stat : *{products}">
                             <td class="row-index" th:text="${stat.index + 1}"></td>
                             <td>
+                                <input type="hidden"
+                                       th:field="*{products[__${stat.index}__].id}" />
                                 <input type="text"
                                        th:field="*{products[__${stat.index}__].boardName}"
                                        placeholder="보드명"
@@ -280,7 +352,8 @@
                             <td>
                                 <input type="text"
                                        th:field="*{products[__${stat.index}__].serialNo}"
-                                       placeholder="시리얼번호" />
+                                       placeholder="시리얼번호"
+                                       oninput="this.value = this.value.toUpperCase()"/>
                             </td>
                             <td>
                                 <input type="text"
@@ -322,7 +395,7 @@
         tr.innerHTML = `
             <td class="row-index">${index + 1}</td>
             <td><input type="text" name="products[${index}].boardName" placeholder="보드명" oninput="this.value = this.value.toUpperCase()" /></td>
-            <td><input type="text" name="products[${index}].serialNo" placeholder="시리얼번호" /></td>
+            <td><input type="text" name="products[${index}].serialNo" placeholder="시리얼번호" oninput="this.value = this.value.toUpperCase()"/></td>
             <td><input type="text" name="products[${index}].defectContent" placeholder="불량내용" /></td>
         `;
         tbody.appendChild(tr);
@@ -336,19 +409,30 @@
         }
     }
 
-    function normalizeBoardName(input) {
-        const value = input.value || '';
-        if (value.length === 0) {
+    document.addEventListener('DOMContentLoaded', function () {
+        toggleRepairCompleteFields();
+    });
+
+    function toggleRepairCompleteFields() {
+        const status = document.getElementById('status');
+        const completedDateRow = document.getElementById('completedDateRow');
+        const repairContentRow = document.getElementById('repairContentRow');
+        const completedDate = document.getElementById('completedDate');
+
+        if (!status || !completedDateRow || !repairContentRow) {
             return;
         }
 
-        const firstChar = value.charAt(0);
-        const rest = value.slice(1);
+        const visible = status.value === '수리완료';
+        completedDateRow.style.display = visible ? '' : 'none';
+        repairContentRow.style.display = visible ? '' : 'none';
 
-        if (/[a-zA-Z]/.test(firstChar)) {
-            input.value = firstChar.toUpperCase() + rest;
+        if (visible && completedDate && !completedDate.value) {
+            completedDate.value = new Date().toISOString().slice(0, 10);
         }
     }
+
+// ... existing code ...
 </script>
 </body>
 </html>

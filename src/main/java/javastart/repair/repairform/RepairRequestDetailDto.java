@@ -9,6 +9,8 @@ public record RepairRequestDetailDto(
         String siteName,
         String maintenanceType,
         String paymentType,
+        String status,
+        LocalDate completedDate,
         List<RepairProductDetailDto> products
 ) {
 }

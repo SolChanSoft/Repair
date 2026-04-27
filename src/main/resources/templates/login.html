@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>로그인</title>
+    <style>
+        :root {
+            --bg: #f5f7fb;
+            --card: #ffffff;
+            --line: #e5e7eb;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --naver: #03c75a;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --danger-bg: #fee2e2;
+            --danger-text: #b91c1c;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: Arial, "Noto Sans KR", sans-serif;
+            color: var(--text);
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 36px 32px;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 26px;
+            text-align: center;
+            font-weight: 800;
+        }
+
+        .description {
+            margin: 12px 0 28px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        .alert {
+            margin-bottom: 16px;
+            padding: 12px;
+            border-radius: 10px;
+            background: var(--danger-bg);
+            color: var(--danger-text);
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .login-form {
+            display: grid;
+            gap: 14px;
+        }
+
+        .form-group {
+            display: grid;
+            gap: 7px;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .login-input:focus {
+            border-color: #93c5fd;
+            box-shadow: 0 0 0 3px rgba(147, 197, 253, 0.25);
+        }
+
+        .login-submit {
+            width: 100%;
+            margin-top: 8px;
+            padding: 15px 16px;
+            border-radius: 12px;
+            border: 1px solid transparent;
+            background: var(--primary);
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .login-submit:hover {
+            background: var(--primary-dark);
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 24px 0 12px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--line);
+        }
+
+        .login-button {
+            display: block;
+            width: 100%;
+            padding: 15px 16px;
+            border-radius: 12px;
+            text-decoration: none;
+            text-align: center;
+            font-weight: 800;
+            margin-top: 12px;
+            border: 1px solid transparent;
+        }
+
+        .naver {
+            background: var(--naver);
+            color: #ffffff;
+        }
+
+        .notice {
+            margin-top: 22px;
+            color: var(--muted);
+            font-size: 12px;
+            text-align: center;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+<div class="login-card">
+    <h1>수리의뢰서 시스템</h1>
+
+    <p class="description">
+        직원 ID와 Password를 입력해 로그인하세요.
+    </p>
+
+    <div th:if="${param.denied}" class="alert">
+        등록된 직원 계정만 로그인할 수 있습니다.
+    </div>
+
+    <div th:if="${param.error}" class="alert">
+        ID 또는 Password가 올바르지 않습니다.
+    </div>
+
+    <form th:action="@{/login}" method="post" class="login-form">
+        <div class="form-group">
+            <label for="username">ID</label>
+            <input type="text"
+                   id="username"
+                   name="username"
+                   class="login-input"
+                   placeholder="ID는 이메일을 입력하세요"
+                   autocomplete="username"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password"
+                   id="password"
+                   name="password"
+                   class="login-input"
+                   placeholder="비밀번호를 입력하세요"
+                   autocomplete="current-password"
+                   required>
+        </div>
+
+        <button type="submit" class="login-submit">로그인</button>
+    </form>
+
+    <div class="divider">또는</div>
+
+    <a class="login-button naver" th:href="@{/oauth2/authorization/naver}">
+        네이버로 로그인
+    </a>
+
+    <p class="notice">
+        로그인 후 수리의뢰서 목록 화면으로 이동합니다.
+    </p>
+</div>
+</body>
+</html>

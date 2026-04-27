@@ -1,5 +1,6 @@
 package javastart.repair.repairform;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public record RepairRequestListDto(
@@ -7,6 +8,8 @@ public record RepairRequestListDto(
         String siteName,
         String maintenanceType,
         String paymentType,
+        String status,
+        LocalDate completedDate,
         Long productCount,
         LocalDateTime createdAt
 ) {

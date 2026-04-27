@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>직원관리</title>
+    <style>
+        :root {
+            --bg: #f5f7fb;
+            --card: #ffffff;
+            --line: #e5e7eb;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --danger: #dc2626;
+            --success: #059669;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 32px 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .subtext {
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 6px 18px rgba(17, 24, 39, 0.05);
+            margin-bottom: 18px;
+        }
+
+        .section {
+            padding: 18px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .section:last-child {
+            border-bottom: none;
+        }
+
+            .form-row {
+                display: grid;
+                grid-template-columns: 1fr 1fr 1.6fr auto;
+                gap: 10px;
+                align-items: start;
+            }
+
+            input {
+                width: 100%;
+                padding: 10px 12px;
+                border: 1px solid #d1d5db;
+                border-radius: 10px;
+                font-size: 14px;
+                outline: none;
+            }
+
+        input:focus {
+            border-color: #93c5fd;
+            box-shadow: 0 0 0 3px rgba(147, 197, 253, 0.2);
+        }
+
+        .field-error {
+            margin-top: 6px;
+            color: #dc2626;
+            font-size: 13px;
+        }
+
+        .global-error {
+            margin-bottom: 12px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #fee2e2;
+            color: #b91c1c;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            text-decoration: none;
+            border: 1px solid transparent;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+            .form-row .btn {
+                height: 41px;
+            }
+
+            .btn-primary {
+                background: var(--primary);
+                color: #fff;
+            }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-light {
+            background: #fff;
+            color: #374151;
+            border-color: #d1d5db;
+        }
+
+        .btn-success {
+            background: #ecfdf5;
+            color: #065f46;
+        }
+
+        .btn-danger {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .btn-sm {
+            padding: 8px 12px;
+            font-size: 13px;
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f9fafb;
+            color: #374151;
+            font-weight: 700;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-flex;
+            padding: 4px 8px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .badge-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-inactive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .logout-form {
+            margin: 0;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            table,
+            thead,
+            tbody,
+            th,
+            td,
+            tr {
+                display: block;
+            }
+
+            thead {
+                display: none;
+            }
+
+            tbody tr {
+                border-bottom: 1px solid var(--line);
+                padding: 12px 16px;
+            }
+
+            td {
+                border: none;
+                padding: 6px 0;
+            }
+
+            td::before {
+                content: attr(data-label);
+                display: block;
+                font-size: 12px;
+                color: var(--muted);
+                margin-bottom: 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <h1>직원관리</h1>
+            <div class="subtext">등록된 직원만 네이버 로그인을 사용할 수 있습니다.</div>
+
+            <div class="subtext" th:if="${session.employeeEmail != null}" style="margin-top: 8px;">
+                <strong th:text="${session.employeeEmail}"></strong>
+                <span>님 로그인 중</span>
+                <span th:if="${session.loginProvider != null}"
+                      th:text="|(${session.loginProvider})|"></span>
+            </div>
+        </div>
+
+        <div class="top-actions">
+            <a class="btn btn-light" href="/repair">수리의뢰서 목록</a>
+            <form th:action="@{/logout}" method="post" class="logout-form">
+                <button class="btn btn-light" type="submit">로그아웃</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="section">
+            <form th:action="@{/employees}" th:object="${form}" method="post">
+                <div th:if="${#fields.hasGlobalErrors()}" class="global-error">
+                    <div th:each="err : ${#fields.globalErrors()}" th:text="${err}"></div>
+                </div>
+
+                <div class="form-row">
+                    <div>
+                        <input type="text" th:field="*{name}" placeholder="직원명" required>
+                        <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                    </div>
+                    <div>
+                        <input type="email" th:field="*{email}" placeholder="직원 이메일" required>
+                        <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                    </div>
+                    <div>
+                        <input type="password" th:field="*{password}" placeholder="Password" required>
+                        <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                    </div>
+                    <button class="btn btn-primary" type="submit">직원 등록</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <table>
+            <thead>
+            <tr>
+                <th style="width: 80px;">ID</th>
+                <th>직원명</th>
+                <th>이메일</th>
+                <th style="width: 120px;">상태</th>
+                <th style="width: 260px;">관리</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="employee : ${employees}">
+                <td data-label="ID" th:text="${employee.id}"></td>
+                <td data-label="직원명" th:text="${employee.name}"></td>
+                <td data-label="이메일" th:text="${employee.email}"></td>
+                <td data-label="상태">
+                    <span th:if="${employee.active}" class="badge badge-active">활성</span>
+                    <span th:unless="${employee.active}" class="badge badge-inactive">비활성</span>
+                </td>
+                <td data-label="관리">
+                    <div class="actions">
+                        <form th:action="@{|/employees/${employee.id}/toggle|}" method="post" style="margin: 0;">
+                            <button class="btn btn-sm btn-success" type="submit"
+                                    th:text="${employee.active ? '비활성 처리' : '활성 처리'}">
+                            </button>
+                        </form>
+
+                        <form th:action="@{|/employees/${employee.id}/delete|}"
+                              method="post"
+                              onsubmit="return confirm('직원을 삭제하시겠습니까?');"
+                              style="margin: 0;">
+                            <button class="btn btn-sm btn-danger" type="submit">삭제</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(employees)}">
+                <td colspan="5" style="text-align: center; color: #6b7280; padding: 32px;">
+                    등록된 직원이 없습니다.
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
